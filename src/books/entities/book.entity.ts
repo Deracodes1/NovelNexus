@@ -14,6 +14,12 @@ export class Book {
   @Column()
   title!: string;
 
+  @Column()
+  author!: string;
+
+  @Column({ nullable: true })
+  publishedYear!: string;
+
   @OneToMany(() => Review, (reviews) => reviews.bookId)
   reviews!: Review[];
 

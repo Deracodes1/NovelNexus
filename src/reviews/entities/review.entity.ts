@@ -1,4 +1,5 @@
 import {
+  // Check,
   CreateDateColumn,
   Entity,
   ManyToOne,
@@ -7,6 +8,7 @@ import {
 import { User } from '../../users/entities/user.entity';
 import { Book } from '../../books/entities/book.entity';
 @Entity()
+// @Check(`"rating Between 1 AND 5"`)
 export class Review {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
