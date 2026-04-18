@@ -18,6 +18,9 @@ export class User {
   @Column()
   name!: string;
 
+  @Column() // Make sure this line exists!
+  password!: string;
+
   @OneToMany(() => Review, (reviews) => reviews.userId)
   reviews!: Review[];
 
