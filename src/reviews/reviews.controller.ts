@@ -1,6 +1,7 @@
 import {
   Controller,
   Post,
+  Get,
   Body,
   Param,
   Delete,
@@ -8,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../guards/jwt-auth-guard/jwt-auth-guard';
 import { GetUser } from '../decorators/get-user.decorator';
-import { ReviewsService } from './reviews.service';
+import { ReviewsService, DetailedReview } from './reviews.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 // import { UpdateReviewDto } from './dto/update-review.dto';
 
@@ -25,7 +26,10 @@ export class ReviewsController {
   ) {
     return this.reviewsService.create(dto, userId);
   }
-
+  @Get('detailed')
+  async getDetailed(): Promise<DetailedReview[]> {
+    return await this.reviewsService.getDetailedReviews();
+  }
   @Delete(':id')
   remove(@Param('id') id: string, @GetUser('sub') userId: string) {
     return this.reviewsService.remove(id, userId);

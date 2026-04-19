@@ -6,11 +6,14 @@ import {
 import { CreateReviewDto } from './dto/create-review.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-
 import { Review } from './entities/review.entity';
 // import { UpdateReviewDto } from './dto/update-review.dto';
-
-// reviews.service.ts
+export interface DetailedReview {
+  userName: string;
+  bookTitle: string;
+  rating: number;
+  comment: string;
+}
 @Injectable()
 export class ReviewsService {
   constructor(
@@ -26,7 +29,20 @@ export class ReviewsService {
     });
     return await this.reviewRepo.save(review);
   }
-
+  // INNER JOIN: Only returns reviews that have both a user and a book
+  async getDetailedReviews(): Promise<DetailedReview[]> {
+    return await this.reviewRepo
+      .createQueryBuilder('review')
+      .innerJoin('review.user', 'user')
+      .innerJoin('review.book', 'book')
+      .select([
+        'user.name AS "userName"',
+        'book.title AS "bookTitle"',
+        'review.rating AS "rating"',
+        'review.comment AS "comment"',
+      ])
+      .getRawMany<DetailedReview>();
+  }
   async remove(id: string, userId: string): Promise<void> {
     const review = await this.reviewRepo.findOne({ where: { id } });
 
