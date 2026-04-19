@@ -8,7 +8,7 @@ import {
 import { Review } from '../../reviews/entities/review.entity';
 @Entity()
 export class Book {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
   @Column()
@@ -20,7 +20,7 @@ export class Book {
   @Column({ nullable: true })
   publishedYear!: string;
 
-  @OneToMany(() => Review, (reviews) => reviews.bookId)
+  @OneToMany(() => Review, (reviews) => reviews.book)
   reviews!: Review[];
 
   @CreateDateColumn()

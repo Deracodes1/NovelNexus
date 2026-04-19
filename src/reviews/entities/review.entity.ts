@@ -3,22 +3,32 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Book } from '../../books/entities/book.entity';
+
 @Entity()
-@Check(`"rating" >= 1 AND "rating" <=5`)
+@Check(`"rating" >= 1 AND "rating" <= 5`)
 export class Review {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ManyToOne(() => User, (user) => user.id)
+  @Column()
   userId!: string;
 
-  @ManyToOne(() => Book, (book) => book.id)
+  @ManyToOne(() => User, (user) => user.reviews)
+  @JoinColumn({ name: 'userId' })
+  user!: User;
+
+  @Column()
   bookId!: string;
+
+  @ManyToOne(() => Book, (book) => book.reviews)
+  @JoinColumn({ name: 'bookId' })
+  book!: Book;
 
   @Column({ type: 'int' })
   rating!: number;
@@ -27,5 +37,5 @@ export class Review {
   comment!: string;
 
   @CreateDateColumn()
-  createdAt!: string;
+  createdAt!: Date;
 }

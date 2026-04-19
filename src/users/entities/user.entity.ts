@@ -21,7 +21,7 @@ export class User {
   @Column() // Make sure this line exists!
   password!: string;
 
-  @OneToMany(() => Review, (reviews) => reviews.userId)
+  @OneToMany(() => Review, (reviews) => reviews.user)
   reviews!: Review[];
 
   @CreateDateColumn()
