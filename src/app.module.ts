@@ -53,8 +53,8 @@ export class AppModule implements NestModule {
       .apply(AuthMiddleware)
       .exclude(
         // 1. Exclude Registration/Login (Public)
-        { path: 'auth/register', method: RequestMethod.POST },
-        { path: 'auth/login', method: RequestMethod.POST },
+        { path: '/api/v1/auth/register', method: RequestMethod.POST },
+        { path: '/api/v1/auth/login', method: RequestMethod.POST },
         // 2. Add any other public routes here
         { path: 'health', method: RequestMethod.GET },
       )

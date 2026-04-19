@@ -1,26 +1,44 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { CreateReviewDto } from './dto/create-review.dto';
-import { UpdateReviewDto } from './dto/update-review.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
+import { Review } from './entities/review.entity';
+// import { UpdateReviewDto } from './dto/update-review.dto';
+
+// reviews.service.ts
 @Injectable()
 export class ReviewsService {
-  create(createReviewDto: CreateReviewDto) {
-    return 'This action adds a new review';
+  constructor(
+    @InjectRepository(Review)
+    private readonly reviewRepo: Repository<Review>,
+  ) {}
+
+  async create(dto: CreateReviewDto, userId: string): Promise<Review> {
+    // We manually spread the DTO and add the userId from the token
+    const review = this.reviewRepo.create({
+      ...dto,
+      userId,
+    });
+    return await this.reviewRepo.save(review);
   }
 
-  findAll() {
-    return `This action returns all reviews`;
-  }
+  async remove(id: string, userId: string): Promise<void> {
+    const review = await this.reviewRepo.findOne({ where: { id } });
 
-  findOne(id: number) {
-    return `This action returns a #${id} review`;
-  }
+    if (!review) {
+      throw new NotFoundException('Review not found');
+    }
 
-  update(id: number, updateReviewDto: UpdateReviewDto) {
-    return `This action updates a #${id} review`;
-  }
+    // Ownership check: Prevent users from deleting others' reviews
+    if (review.userId !== userId) {
+      throw new ForbiddenException('You can only delete your own reviews');
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} review`;
+    await this.reviewRepo.remove(review);
   }
 }

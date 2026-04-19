@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { registerDto } from './dto/register-auth.dto';
 import { loginDto } from './dto/login-auth.dto';
 import { JwtService } from '@nestjs/jwt';
+import { JwtPayload } from '../interface/jwt.payload.interface';
 
 @Injectable()
 export class AuthService {
@@ -49,7 +50,7 @@ export class AuthService {
       throw new UnauthorizedException('incorrect email or password');
 
     // create ticket payload with user details taht wull be used to sign the jwt
-    const payload = { sub: user.id, email: user.email };
+    const payload: JwtPayload = { sub: user.id, email: user.email };
 
     // return the jwt token
     return {

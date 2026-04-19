@@ -1,26 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { CreateBookDto } from './dto/create-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
+// import { UpdateBookDto } from './dto/update-book.dto';
+import { Book } from './entities/book.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
+// books.service.ts
 @Injectable()
 export class BooksService {
-  create(createBookDto: CreateBookDto) {
-    return 'This action adds a new book';
+  constructor(
+    @InjectRepository(Book)
+    private readonly bookRepo: Repository<Book>,
+  ) {}
+
+  async create(dto: CreateBookDto): Promise<Book> {
+    const book = this.bookRepo.create(dto);
+    return await this.bookRepo.save(book);
   }
 
-  findAll() {
-    return `This action returns all books`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} book`;
-  }
-
-  update(id: number, updateBookDto: UpdateBookDto) {
-    return `This action updates a #${id} book`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} book`;
+  async findAll(): Promise<Book[]> {
+    return await this.bookRepo.find({ relations: ['reviews'] });
   }
 }
